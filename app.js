@@ -121,3 +121,67 @@ input.addEventListener('keydown', e => {
     sendWhisper();
   }
 });
+
+// ===== asad habib click: moan sound + amaze =====
+function playMoan() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const now = ctx.currentTime;
+
+  // soft breathy moan using oscillator + filtered noise-like envelope
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(180, now);
+  osc.frequency.exponentialRampToValueAtTime(90, now + 0.6);
+  osc.frequency.exponentialRampToValueAtTime(140, now + 1.1);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(600, now);
+  filter.frequency.exponentialRampToValueAtTime(300, now + 1.2);
+
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.35, now + 0.15);
+  gain.gain.linearRampToValueAtTime(0.2, now + 0.5);
+  gain.gain.linearRampToValueAtTime(0.4, now + 0.8);
+  gain.gain.exponentialRampToValueAtTime(0.01, now + 1.4);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + 1.5);
+
+  // second harmonic for more body
+  const osc2 = ctx.createOscillator();
+  const gain2 = ctx.createGain();
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(90, now);
+  osc2.frequency.exponentialRampToValueAtTime(70, now + 1.2);
+  gain2.gain.setValueAtTime(0, now);
+  gain2.gain.linearRampToValueAtTime(0.15, now + 0.2);
+  gain2.gain.exponentialRampToValueAtTime(0.01, now + 1.3);
+  osc2.connect(gain2);
+  gain2.connect(ctx.destination);
+  osc2.start(now);
+  osc2.stop(now + 1.4);
+}
+
+const nameEl = document.getElementById('asadName');
+const overlay = document.getElementById('amazeOverlay');
+
+if (nameEl && overlay) {
+  nameEl.addEventListener('click', () => {
+    playMoan();
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden', 'true');
+    }, 1400);
+  });
+}
